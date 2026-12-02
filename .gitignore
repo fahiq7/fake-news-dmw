@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Trained model artifacts (regenerate with: python -m scripts.train)
+backend/artifacts/*
+!backend/artifacts/.gitkeep
+
+# Warehouse database (regenerated on first run)
+warehouse/*
+!warehouse/.gitkeep
+
+# Datasets: big/real corpora are NOT committed. The tiny synthetic sample is.
+data/raw/*
+!data/raw/.gitkeep
+data/news.csv
+data/WELFake*.csv
+data/*.zip
+
+# Env / IDE / OS
+.env
+.vscode/
+.idea/
+.DS_Store
