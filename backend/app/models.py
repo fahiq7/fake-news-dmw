@@ -18,7 +18,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
-from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
+from sklearn.metrics import (brier_score_loss, roc_auc_score, matthews_corrcoef, accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score)
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
@@ -43,8 +43,8 @@ def _fit_classifier(algo: str, X, y):
     It powers both the global "top features" view and per-article explanations.
     """
     if algo == "naive_bayes":
-        clf = MultinomialNB(alpha=0.5).fit(X, y)
-        weights = clf.feature_log_prob_[1] - clf.feature_log_prob_[0]   # log P(w|fake)/P(w|real)
+        clf = CalibratedClassifierCV(MultinomialNB(alpha=0.5), cv=3, method="sigmoid").fit(X, y)
+        weights = np.mean([c.estimator.feature_log_prob_[1] - c.estimator.feature_log_prob_[0] for c in clf.calibrated_classifiers_], axis=0)   # log P(w|fake)/P(w|real)
     elif algo == "svm":
         clf = CalibratedClassifierCV(LinearSVC(C=1.0), cv=3, method="sigmoid").fit(X, y)
         coefs = []
@@ -79,6 +79,20 @@ def _top_terms(names: np.ndarray, weights: np.ndarray, k: int = TOP_K_STORED) ->
     }
 
 
+def select_threshold(P, y, target: float = 0.99) -> Dict:
+    """Lowest confidence at which unanimous VALIDATION decisions reach the target accuracy."""
+    votes = P >= 0.5
+    agree = (votes == votes[0]).all(0)
+    conf = np.maximum(P, 1 - P).min(0)
+    for t in np.arange(0.55, 0.991, 0.01):
+        m = agree & (conf >= t)
+        if m.any() and (votes[0][m] == y[m]).mean() >= target:
+            break
+    return {"threshold": round(float(t), 2), "target_accuracy": target,
+            "validation_accuracy": float((votes[0][m] == y[m]).mean()) if m.any() else None,
+            "validation_coverage": float(m.mean()), "n_validation": int(len(y))}
+
+
 def train_all(df: pd.DataFrame, dataset_name: str, test_size: float = 0.2) -> List[Dict]:
     """Train + evaluate every (vectorizer, algorithm) pair, persist artifacts and metrics.json.
 
@@ -89,13 +103,18 @@ def train_all(df: pd.DataFrame, dataset_name: str, test_size: float = 0.2) -> Li
         df["clean_text"], df["label"], test_size=test_size,
         stratify=df["label"], random_state=RANDOM_STATE)
 
-    results = []
+    X_tr, X_va, y_tr, y_va = train_test_split(X_tr, y_tr, test_size=0.2, stratify=y_tr, random_state=RANDOM_STATE)
+    val, results = [], []
     for vec_name, algo in product(VECTORIZERS, ALGORITHMS):
         vec = build_vectorizer(vec_name)
         A_tr = vec.fit_transform(X_tr)          # fit ONLY on the training split (no leakage)
         A_te = vec.transform(X_te)
         clf, weights = _fit_classifier(algo, A_tr, y_tr)
         metrics = evaluate(y_te, clf.predict(A_te))
+        p = clf.predict_proba(A_te)[:, 1]
+        metrics.update(brier=round(float(brier_score_loss(y_te, p)), 5), roc_auc=round(float(roc_auc_score(y_te, p)), 5),
+                       mcc=round(float(matthews_corrcoef(y_te, clf.predict(A_te))), 4))
+        val.append(clf.predict_proba(vec.transform(X_va))[:, 1])
         names = vec.get_feature_names_out()
         trained_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -110,6 +129,7 @@ def train_all(df: pd.DataFrame, dataset_name: str, test_size: float = 0.2) -> Li
             "metrics": metrics, "top_features": _top_terms(names, weights),
         })
 
+    (ARTIFACT_DIR / "thresholds.json").write_text(json.dumps(select_threshold(np.array(val), y_va.to_numpy())))
     (ARTIFACT_DIR / METRICS_FILE).write_text(json.dumps(results, indent=2))
     return results
 

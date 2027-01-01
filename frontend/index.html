@@ -3,27 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fake News Detection &amp; Analysis (DMW)</title>
+  <title>TruthLens</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("truthlens-theme") === "dark" ? "dark" : "light"; } catch (e) {}</script>
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/vendor/chart.umd.js"></script>
 </head>
 <body>
-<header>
-  <h1>📰 Fake News Detection &amp; Analysis</h1>
-  <p class="sub">Data Mining &amp; Warehousing mini-project · NLP → TF-IDF/BoW → Naive Bayes / SVM → Star-schema warehouse</p>
+<aside>
+  <div class="brand">TruthLens</div>
   <nav>
-    <button class="tab active" data-tab="detector">Detector &amp; Analyzer</button>
-    <button class="tab" data-tab="evaluation">Model Evaluation &amp; Mining</button>
-    <button class="tab" data-tab="warehouse">Warehouse Analytics</button>
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="detector">News Analyzer</button>
+    <button class="tab" data-tab="nlp">NLP Visualization</button>
+    <button class="tab" data-tab="history">Prediction History</button>
+    <button class="tab" data-tab="evaluation">Model Evaluation</button>
   </nav>
-</header>
+  <button id="theme" class="theme-btn"></button>
+  <button id="tour-restart" class="theme-btn">Restart tour</button>
+  <details class="status">
+    <summary id="sys-summary">Checking system…</summary>
+    <ul id="sys-list"></ul>
+    <p id="sys-message" role="status"></p>
+    <p id="sys-last">No successful check yet.</p>
+    <button id="sys-refresh" class="theme-btn">Refresh status</button>
+  </details>
+</aside>
+<dialog id="welcome" class="card" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Welcome to TruthLens</h2>
+  <p>TruthLens classifies English news text as real or fake using patterns learned from training data. It is not a fact-checker.</p>
+  <p><button id="tour-start" class="primary">Take the short tour</button> <button id="tour-skip" class="ghost">Skip</button></p>
+</dialog>
+<div id="tour" class="card" role="dialog" aria-labelledby="tour-title" hidden>
+  <p class="muted" id="tour-count"></p><h3 id="tour-title"></h3><p id="tour-text"></p>
+  <button id="tour-back" class="ghost">Back</button> <button id="tour-next" class="primary">Next</button> <button id="tour-end" class="ghost">End tour</button>
+</div>
+<div class="page">
+<header><h1 id="page-title">Overview</h1><details id="help" class="help"><summary aria-label="Help for this page">?</summary><p id="help-text"></p></details></header>
 
 <main>
 <!-- ============ 1. DETECTOR ============ -->
-<section id="detector" class="view active">
+<section id="detector" class="view">
   <div class="card">
-    <label for="text">Headline or article text</label>
-    <textarea id="text" rows="6" placeholder="Paste a news headline or full article here..."></textarea>
+    <label for="text">News text</label>
+    <p class="muted">Paste a full paragraph or article in English. Short headlines are much less reliable. "Analyze" saves to the prediction history, including examples. A four-way comparison is saved only if you tick the box.</p>
+    <textarea id="text" rows="10" placeholder="Paste a news headline or full article here..."></textarea>
+    <p class="muted" id="counts">0 words, 0 characters</p>
     <div class="row">
       <div><label for="model">Model</label>
         <select id="model"><option value="both">Compare Both</option><option value="naive_bayes">Naive Bayes</option><option value="svm">SVM</option></select></div>
@@ -35,20 +59,55 @@
     </div>
     <div class="row">
       <button id="analyze" class="primary">Analyze</button>
-      <button id="sample-fake" class="ghost">Try fake-style sample</button>
-      <button id="sample-real" class="ghost">Try real-style sample</button>
+      <button id="compare" class="ghost">Compare all four</button>
+      <label class="check"><input type="checkbox" id="save-cmp"> Save comparison to history</label>
+      <button id="clear" class="ghost">Clear</button>
+      <span class="muted">Examples:</span>
+      <button id="sample-fake" class="ghost">Fake-style example</button>
+      <button id="sample-real" class="ghost">Real-style example</button>
     </div>
-    <p id="error" class="error" hidden></p>
+    <p id="error" class="error" role="alert" hidden></p>
   </div>
-  <div id="result" hidden>
+  <div id="result" hidden aria-live="polite">
+    <p class="note">Model confidence represents the model’s estimated confidence in its classification. It does not establish whether an article is factually true.</p>
     <p id="warn" class="warn" hidden></p>
+    <div id="comparison" class="card" hidden><h3 id="cmp-summary"></h3><div class="chart-box"><canvas id="cmp-chart"></canvas></div>
+      <p class="muted">Naive Bayes and SVM estimate probabilities differently (the SVM scores are calibrated, Naive Bayes scores are not), so their percentages are not directly comparable. Agreement does not show that an article is true.</p></div>
     <div id="predictions" class="grid"></div>
-    <div class="card"><h3>Text &amp; style features</h3><div id="lexical" class="kv"></div></div>
-    <div class="card"><h3>NLP preprocessing pipeline</h3><div id="steps"></div></div>
+    <details class="card"><summary>Text and style features</summary><div id="lexical" class="kv"></div></details>
+    <details class="card"><summary>Preprocessing steps</summary><div id="steps"></div></details>
+    <button id="again" class="ghost">Analyze another article</button>
   </div>
 </section>
 
 <!-- ============ 2. EVALUATION ============ -->
+<section id="nlp" class="view">
+  <div class="card">
+    <label for="nlp-text">Text to process</label>
+    <p class="muted">Every stage below comes from the backend pipeline used before classification. Nothing here is saved to history.</p>
+    <textarea id="nlp-text" rows="5" maxlength="20000"></textarea>
+    <p><button id="nlp-run" class="primary">Show processing steps</button> <button id="nlp-copy" class="ghost">Use analyzer text</button></p>
+    <p id="nlp-error" class="error" role="alert" hidden></p>
+  </div>
+  <div id="nlp-result" hidden>
+    <div id="nlp-nav" class="stages"></div>
+    <div id="nlp-stage" class="card" aria-live="polite"></div>
+    <p class="stage-move"><button id="nlp-prev" class="ghost">Previous</button> <button id="nlp-next" class="ghost">Next</button></p>
+  </div>
+</section>
+<section id="history" class="view">
+<div class="card filters">
+<label>Search saved text<input id="h-q" type="search" maxlength="200"></label>
+<label>Result<select id="h-label"><option value="">All</option><option value="REAL">Real</option><option value="FAKE">Fake</option></select></label><label>Model<select id="h-model"><option value="">All</option><option value="naive_bayes:tfidf">Naive Bayes + TF-IDF</option><option value="naive_bayes:bow">Naive Bayes + BoW</option><option value="svm:tfidf">SVM + TF-IDF</option><option value="svm:bow">SVM + BoW</option></select></label>
+<label>From<input id="h-from" type="date"></label><label>To<input id="h-to" type="date"></label>
+<label>Sort by<select id="h-sort"><option value="date:desc">Newest first</option><option value="date:asc">Oldest first</option><option value="confidence:desc">Highest confidence</option><option value="confidence:asc">Lowest confidence</option><option value="result:asc">Result</option><option value="id:asc">ID</option></select></label>
+<button id="h-clear" class="ghost">Clear filters</button><button id="h-export" class="primary">Export CSV</button>
+</div>
+<p id="h-status" class="muted" role="status"></p>
+<div class="card"><div id="h-table" class="scroll"></div>
+<p><button id="h-prev" class="ghost">Previous</button> <button id="h-next" class="ghost">Next</button></p></div>
+<dialog id="h-dialog" class="card"><div id="h-detail"></div><form method="dialog"><button class="ghost">Close</button></form></dialog>
+</section>
 <section id="evaluation" class="view">
   <div class="card"><h3>Test-set metrics (positive class = FAKE)</h3><div id="metrics-table" class="scroll"></div>
     <div class="chart-box"><canvas id="metrics-chart"></canvas></div></div>
@@ -63,25 +122,32 @@
   </div>
 </section>
 
-<!-- ============ 3. WAREHOUSE ============ -->
-<section id="warehouse" class="view">
-  <div class="row"><button id="refresh" class="ghost">↻ Refresh</button>
-    <span class="muted">Tip: run <code>python -m scripts.seed_warehouse</code> for demo data.</span></div>
-  <div id="kpis" class="grid kpis"></div>
-  <div class="grid two">
-    <div class="card"><h3>Predictions over time</h3><div class="chart-box"><canvas id="timeline-chart"></canvas></div></div>
-    <div class="card"><h3>Fake rate by topic</h3><div class="chart-box"><canvas id="topic-chart"></canvas></div></div>
-  </div>
-  <div class="grid two">
-    <div class="card"><h3>Confidence distribution</h3><div class="chart-box"><canvas id="conf-chart"></canvas></div></div>
-    <div class="card"><h3>Fake rate by source</h3><div id="source-table" class="scroll"></div></div>
-  </div>
-  <div class="card"><h3>Model comparison (offline metrics + live usage)</h3><div id="model-table" class="scroll"></div><p id="agreement" class="muted"></p></div>
-  <div class="card"><h3>Recent predictions</h3><div id="recent-table" class="scroll"></div></div>
-  <div class="card"><h3>Warehouse query catalog</h3><div id="catalog"></div></div>
+<section id="overview" class="view active">
+<div class="toolbar"><p class="muted" id="status" role="status"></p><button id="refresh" class="ghost">Refresh</button></div>
+<div class="card filters"><label>Period<select id="d-period"><option value="all">All time</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range</option></select></label><label class="d-custom" hidden>From<input type="date" id="d-from"></label><label class="d-custom" hidden>To<input type="date" id="d-to"></label><label>Model<select id="d-model"><option value="">All models</option><option value="naive_bayes:tfidf">Naive Bayes + TF-IDF</option><option value="naive_bayes:bow">Naive Bayes + BoW</option><option value="svm:tfidf">SVM + TF-IDF</option><option value="svm:bow">SVM + BoW</option></select></label><label>Result<select id="d-label"><option value="">Real and fake</option><option value="REAL">Real only</option><option value="FAKE">Fake only</option></select></label><button id="d-clear" class="ghost">Reset</button></div>
+<div id="ov-body" hidden>
+<p class="note" id="demo-note">These figures may include demo records created by the seed script.</p>
+<p id="d-empty" class="note" hidden>No predictions match these filters.</p>
+<div id="kpis" class="kpis"></div>
+<div class="grid two"><div class="card"><h3>Predictions over time</h3><div class="chart-box"><canvas id="timeline-chart"></canvas></div></div>
+<div class="card"><h3>Real and fake predictions</h3><div class="chart-box"><canvas id="split-chart"></canvas></div></div>
+</div>
+<div class="card"><h3>Recent activity</h3><div id="recent-table" class="scroll"></div></div>
+<div class="grid two"><div class="card"><h3>Model usage</h3><div class="chart-box"><canvas id="usage-chart"></canvas></div></div>
+<div class="card"><h3>Test-set performance (%)</h3><div class="chart-box"><canvas id="perf-chart"></canvas></div></div>
+</div>
+<div class="grid two"><div class="card"><h3>Fake rate by topic (%)</h3><p class="muted">Topic names come from the dataset files, so this reflects how the data was filed.</p><div class="chart-box"><canvas id="topic-chart"></canvas></div></div>
+<div class="card"><h3>Confidence distribution</h3><div class="chart-box"><canvas id="conf-chart"></canvas></div></div>
+</div>
+<div class="card"><h3>Fake rate by source</h3><div id="source-table" class="scroll"></div></div>
+<div class="card"><h3>Model comparison</h3><div id="model-table" class="scroll"></div><p id="agreement" class="muted"></p></div>
+<details class="card"><summary>Warehouse SQL queries</summary><div id="catalog"></div></details>
+</div>
 </section>
 </main>
 <footer>Educational project. Predictions come from statistical models trained on the configured dataset and are not fact-checks.</footer>
+</div>
+<script src="js/consensus.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -22,11 +22,11 @@ try:  # NLTK is optional: its Porter stemmer needs no corpus download.
 except Exception:  # pragma: no cover - fallback when nltk is not installed
     _porter = None
 
-STOP_WORDS = frozenset(ENGLISH_STOP_WORDS)
+STOP_WORDS = frozenset(ENGLISH_STOP_WORDS) - {"no","not","nor","never","none","cannot","without","against"}
 
 _URL_RE = re.compile(r"(https?://\S+|www\.\S+)", re.IGNORECASE)
 _HTML_RE = re.compile(r"<[^>]+>")
-_NON_ALPHA_RE = re.compile(r"[^a-z\s]")
+_NON_ALPHA_RE = re.compile(r"[^a-z0-9\s]")
 _SPACE_RE = re.compile(r"\s+")
 _SUFFIXES = ("ingly", "edly", "ing", "ed", "ly", "ies", "es", "s")
 
@@ -50,17 +50,17 @@ def to_lowercase(text: str) -> str:
 def remove_html_and_urls(text: str) -> str:
     text = html.unescape(text)
     text = _HTML_RE.sub(" ", text)
-    return _URL_RE.sub(" ", text)
+    return re.sub(r"\breuters\b", " ", _URL_RE.sub(" ", text), flags=re.I)
 
 
 def remove_punctuation(text: str) -> str:
-    text = text.replace("'", "").replace("\u2019", "")  # don't -> dont
+    text = re.sub(r"n['\u2019]t\b", " not", text).replace("'", "").replace("\u2019", "")  # don't -> dont
     text = _NON_ALPHA_RE.sub(" ", text)                  # drops digits + punctuation
     return _SPACE_RE.sub(" ", text).strip()
 
 
 def tokenize(text: str) -> List[str]:
-    return [t for t in text.split() if len(t) > 2]
+    return [t for t in text.split() if len(t) > 2 or t == "no" or t.isdigit()]
 
 
 def remove_stopwords(tokens: List[str]) -> List[str]:
@@ -84,7 +84,7 @@ def preprocess_steps(text: str) -> List[Dict]:
         {"step": "1. Raw text", "description": "Original input", "output": text},
         {"step": "2. Lowercasing", "description": "Normalise case", "output": s1},
         {"step": "3. Remove HTML / URLs", "description": "Strip tags, entities and links", "output": s2.strip()},
-        {"step": "4. Remove punctuation & digits", "description": "Keep letters only", "output": s3},
+        {"step": "4. Remove punctuation", "description": "Keep letters and numbers", "output": s3},
         {"step": "5. Tokenization", "description": "Split on whitespace, drop 1-2 letter tokens", "output": s4},
         {"step": "6. Stop-word removal", "description": "Remove common function words", "output": s5},
         {"step": "7. Stemming", "description": "Reduce words to their stem", "output": s6},

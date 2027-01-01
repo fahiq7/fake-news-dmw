@@ -14,7 +14,7 @@ class PredictRequest(BaseModel):
     text: str = Field(..., min_length=10, max_length=MAX_TEXT_CHARS,
                       description="Headline or full article text")
     model: Literal["naive_bayes", "svm", "both"] = "both"
-    vectorizer: Literal["tfidf", "bow"] = "tfidf"
+    vectorizer: Literal["tfidf", "bow", "all"] = "tfidf"
     topic: Optional[str] = Field(None, max_length=80, examples=["politics"])
     source: Optional[str] = Field(None, max_length=80, examples=["example-news.com"])
     log: bool = Field(True, description="Store the prediction in the data warehouse")
@@ -43,6 +43,7 @@ class ModelPrediction(BaseModel):
 
 class PredictResponse(BaseModel):
     text_hash: str
+    consensus: Dict
     results: List[ModelPrediction]
     models_agree: Optional[bool] = None
     lexical_features: Dict[str, float]

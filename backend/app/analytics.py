@@ -78,15 +78,15 @@ LEFT JOIN (SELECT model_key, COUNT(*) AS n, AVG(is_fake) AS fake_rate,
 ORDER BY e.f1_fake DESC;""",
     },
     "model_agreement": {
-        "description": "Share of articles on which two different models gave the same label (self-join on text_hash).",
+        "description": "Share of articles on which two different models gave the same label (self-join on prediction_run_id; older untagged rows are excluded).",
         "sql": """
-SELECT COUNT(DISTINCT a.text_hash) AS articles_compared,
+SELECT COUNT(DISTINCT a.prediction_run_id) AS articles_compared,
        COALESCE(SUM(a.is_fake = b.is_fake), 0) AS agreeing_pairs,
        COUNT(*)                                 AS total_pairs,
        COALESCE(ROUND(100.0 * SUM(a.is_fake = b.is_fake) / NULLIF(COUNT(*), 0), 2), 0) AS agreement_pct
 FROM fact_news_predictions a
 JOIN fact_news_predictions b
-  ON a.text_hash = b.text_hash AND a.model_key < b.model_key;""",
+  ON a.prediction_run_id = b.prediction_run_id AND a.model_key < b.model_key;""",
     },
     "confidence_buckets": {
         "description": "Histogram of model confidence (CASE bucketing).",
@@ -123,7 +123,7 @@ FROM fact_news_predictions f
 JOIN dim_model  m USING (model_key)
 JOIN dim_topic  t USING (topic_key)
 JOIN dim_source s USING (source_key)
-ORDER BY f.prediction_id DESC
+ORDER BY f.created_at DESC, f.prediction_id DESC
 LIMIT 15;""",
     },
 }
@@ -133,10 +133,70 @@ def catalog() -> List[Dict[str, str]]:
     return [{"name": k, "description": v["description"], "sql": v["sql"].strip()} for k, v in QUERIES.items()]
 
 
-def run_query(name: str, **params) -> List[Dict[str, Any]]:
+def run_query(name: str, filters: Dict[str, Any] | None = None, **params) -> List[Dict[str, Any]]:
+    """Run a named query. With `filters`, it runs over only the matching fact rows."""
     if name not in QUERIES:
         raise KeyError(name)
     wanted = QUERIES[name].get("params", [])
-    bound = {k: params[k] for k in wanted}            # only whitelisted, always bound (no string SQL)
+    bound: Any = {k: params[k] for k in wanted}      # only whitelisted, always bound (no string SQL)
+    sql = QUERIES[name]["sql"]
+    if filters:
+        cond, bound = _where(**filters)
+        sql = ("WITH filtered AS (SELECT f.* FROM fact_news_predictions f JOIN dim_model m USING (model_key) "
+               f"WHERE {cond}) " + sql.replace("fact_news_predictions", "filtered"))
+        # Group the timeline by the viewer's local day. tz is a validated integer.
+        sql = sql.replace("JOIN dim_date d USING (date_key)",
+                          f"JOIN (SELECT prediction_id, date(created_at, '{int(filters['tz']):+d} minutes') AS full_date "
+                          "FROM filtered) d USING (prediction_id)")
     with get_conn() as c:
-        return [dict(r) for r in c.execute(QUERIES[name]["sql"], bound).fetchall()]
+        return [dict(r) for r in c.execute(sql, bound).fetchall()]
+
+
+# ----- prediction history (read-only) --------------------------------------
+_HISTORY_FROM = """ FROM fact_news_predictions f
+JOIN dim_model m USING (model_key) JOIN dim_topic t USING (topic_key) JOIN dim_source s USING (source_key)"""
+_HISTORY_COLS = """SELECT f.prediction_id, f.text_snippet, f.predicted_label, f.confidence, f.fake_probability,
+f.processing_time_ms, f.word_count, m.algorithm, m.vectorizer, t.topic_name, s.source_name, f.created_at"""
+SORTS = {"id": "f.prediction_id", "date": "f.created_at", "confidence": "f.confidence", "result": "f.predicted_label"}
+
+
+def _where(q="", label=None, model=None, date_from=None, date_to=None, tz=0):
+    """Shared filter for history and dashboard. User values are always bound parameters."""
+    where, args = ["1=1"], []
+    if q:
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where.append("f.text_snippet LIKE ? ESCAPE '\\'")
+        args.append(f"%{escaped}%")
+    if label:
+        where.append("f.predicted_label = ?")
+        args.append(label)
+    if model:
+        where.append("m.model_name = ? AND m.vectorizer = ?")
+        args += model.split(":")
+    for value, op in ((date_from, ">="), (date_to, "<=")):
+        if value:  # compare in the viewer's local calendar day
+            where.append(f"date(f.created_at, ?) {op} ?")
+            args += [f"{tz:+d} minutes", value.isoformat()]
+    return " AND ".join(where), args
+
+
+def history(q="", label=None, model=None, date_from=None, date_to=None, tz=0,
+            sort="date", order="desc", limit=None, offset=0):
+    """Return (matching row count, rows). User values are always bound parameters."""
+    cond, args = _where(q, label, model, date_from, date_to, tz)
+    cond = " WHERE " + cond
+    direction = "ASC" if order == "asc" else "DESC"
+    sql = f"{_HISTORY_COLS}{_HISTORY_FROM}{cond} ORDER BY {SORTS[sort]} {direction}, f.prediction_id {direction}"
+    with get_conn() as c:
+        total = c.execute(f"SELECT COUNT(*){_HISTORY_FROM}{cond}", args).fetchone()[0]
+        if limit:
+            rows = c.execute(sql + " LIMIT ? OFFSET ?", args + [limit, offset])
+        else:
+            rows = c.execute(sql, args)
+        return total, [dict(r) for r in rows.fetchall()]
+
+
+def prediction(prediction_id: int):
+    with get_conn() as c:
+        r = c.execute(f"{_HISTORY_COLS}, f.text_hash{_HISTORY_FROM} WHERE f.prediction_id = ?", (prediction_id,)).fetchone()
+    return dict(r) if r else None

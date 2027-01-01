@@ -168,3 +168,9 @@ Direct SQL: `sqlite3 warehouse/dmw.sqlite "SELECT * FROM fact_news_predictions L
 Add screenshots under `docs/` (Detector, Evaluation, Warehouse dashboard) and link them here.
 Suggested demo flow: analyze a fake-style and a real-style sample → open Evaluation (compare NB vs SVM,
 confusion matrices, top n-grams) → refresh Warehouse dashboard and expand the SQL catalog.
+
+## Consensus update
+Retrain: `cd backend && python -m scripts.train`. Test: `python -m pytest tests` (needs pytest, httpx).
+Naive Bayes counts words as independent evidence; SVM learns a margin, so they can disagree. The verdict is UNCERTAIN on disagreement, low confidence (threshold picked on validation data), under 20 words, or under 50% known words. It is not fact-checking. The random split likely overstates real-world accuracy.
+
+Temporal check: `cd backend && python -m scripts.temporal_eval` (results in `artifacts/temporal_metrics.json`).

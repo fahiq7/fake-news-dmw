@@ -101,9 +101,29 @@ def get_conn() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+def migrate() -> None:
+    """Additive migration; backs up the database first and keeps all history."""
+    with get_conn() as c:
+        cols = {r[1] for r in c.execute("PRAGMA table_info(fact_news_predictions)")}
+        if "prediction_run_id" in cols:
+            return
+        bak = sqlite3.connect(str(DB_PATH) + ".bak")
+        c.backup(bak)
+        bak.close()
+        c.execute("ALTER TABLE fact_news_predictions ADD COLUMN prediction_run_id TEXT")
+        c.execute("ALTER TABLE fact_news_predictions ADD COLUMN consensus_status TEXT")
+
+
+def tag_run(ids, run_id: str, status: str) -> None:
+    with get_conn() as c:
+        c.executemany("UPDATE fact_news_predictions SET prediction_run_id=?, consensus_status=? WHERE prediction_id=?",
+                      [(run_id, status, i) for i in ids])
+
+
 def init_db() -> None:
     with get_conn() as c:
         c.executescript(SCHEMA)
+    migrate()
 
 
 # ------------------------------------------------------------- dimension ETL
@@ -182,3 +202,16 @@ def reset_predictions() -> None:
     """Delete logged predictions (keeps dimensions and model evaluations)."""
     with get_conn() as c:
         c.execute("DELETE FROM fact_news_predictions")
+
+
+def is_available() -> bool:
+    """Cheap read-only check for the health endpoint. Never creates or changes the file."""
+    try:
+        conn = sqlite3.connect(f"{DB_PATH.resolve().as_uri()}?mode=ro", uri=True, timeout=2)
+        try:
+            conn.execute("SELECT 1 FROM fact_news_predictions LIMIT 1").fetchone()
+        finally:
+            conn.close()
+        return True
+    except (sqlite3.Error, OSError, ValueError):
+        return False

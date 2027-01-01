@@ -1,0 +1,950 @@
+[
+  {
+    "model": "naive_bayes",
+    "model_label": "Multinomial Naive Bayes",
+    "vectorizer": "tfidf",
+    "vectorizer_label": "TF-IDF (unigrams + bigrams)",
+    "trained_at": "2027-01-01T10:56:56+00:00",
+    "dataset": "Kaggle Fake & Real News",
+    "n_train": 31277,
+    "n_test": 7820,
+    "n_features": 50000,
+    "metrics": {
+      "accuracy": 0.9588,
+      "precision": 0.953,
+      "recall": 0.9573,
+      "f1": 0.9551,
+      "confusion_matrix": [
+        [
+          4070,
+          169
+        ],
+        [
+          153,
+          3428
+        ]
+      ],
+      "tn": 4070,
+      "fp": 169,
+      "fn": 153,
+      "tp": 3428
+    },
+    "top_features": {
+      "fake": [
+        {
+          "term": "featur imag",
+          "weight": 5.9945
+        },
+        {
+          "term": "pic twitter",
+          "weight": 5.7709
+        },
+        {
+          "term": "twitter com",
+          "weight": 5.7684
+        },
+        {
+          "term": "getti imag",
+          "weight": 5.6656
+        },
+        {
+          "term": "pic",
+          "weight": 5.6426
+        },
+        {
+          "term": "getti",
+          "weight": 5.6153
+        },
+        {
+          "term": "screen captur",
+          "weight": 4.9312
+        },
+        {
+          "term": "centuri wire",
+          "weight": 4.5181
+        },
+        {
+          "term": "imag video",
+          "weight": 4.4825
+        },
+        {
+          "term": "screenshot",
+          "weight": 4.3386
+        },
+        {
+          "term": "video screen",
+          "weight": 4.2887
+        },
+        {
+          "term": "imag screenshot",
+          "weight": 4.2691
+        },
+        {
+          "term": "flickr",
+          "weight": 4.2141
+        },
+        {
+          "term": "imag screen",
+          "weight": 4.1019
+        },
+        {
+          "term": "screengrab",
+          "weight": 4.0601
+        },
+        {
+          "term": "somodevilla",
+          "weight": 4.0135
+        },
+        {
+          "term": "chip somodevilla",
+          "weight": 4.0116
+        },
+        {
+          "term": "wire say",
+          "weight": 3.9804
+        },
+        {
+          "term": "imag screengrab",
+          "weight": 3.9747
+        },
+        {
+          "term": "somodevilla getti",
+          "weight": 3.9538
+        },
+        {
+          "term": "video donald",
+          "weight": 3.9395
+        },
+        {
+          "term": "video youtub",
+          "weight": 3.9333
+        },
+        {
+          "term": "imag flickr",
+          "weight": 3.877
+        },
+        {
+          "term": "hilari",
+          "weight": 3.8524
+        },
+        {
+          "term": "gop",
+          "weight": 3.8338
+        }
+      ],
+      "real": [
+        {
+          "term": "washington reuter",
+          "weight": -5.5678
+        },
+        {
+          "term": "reuter presid",
+          "weight": -4.9717
+        },
+        {
+          "term": "reuter",
+          "weight": -4.4831
+        },
+        {
+          "term": "reuter republican",
+          "weight": -4.3593
+        },
+        {
+          "term": "moscow reuter",
+          "weight": -4.349
+        },
+        {
+          "term": "london reuter",
+          "weight": -4.3275
+        },
+        {
+          "term": "rohingya",
+          "weight": -4.2385
+        },
+        {
+          "term": "catalan",
+          "weight": -4.1868
+        },
+        {
+          "term": "york reuter",
+          "weight": -4.104
+        },
+        {
+          "term": "myanmar",
+          "weight": -4.0736
+        },
+        {
+          "term": "reuter senat",
+          "weight": -4.0082
+        },
+        {
+          "term": "told reuter",
+          "weight": -3.9081
+        },
+        {
+          "term": "berlin reuter",
+          "weight": -3.8878
+        },
+        {
+          "term": "catalonia",
+          "weight": -3.8854
+        },
+        {
+          "term": "hariri",
+          "weight": -3.8473
+        },
+        {
+          "term": "ministri said",
+          "weight": -3.8318
+        },
+        {
+          "term": "beij reuter",
+          "weight": -3.8239
+        },
+        {
+          "term": "reuter democrat",
+          "weight": -3.7798
+        },
+        {
+          "term": "reuter unit",
+          "weight": -3.7705
+        },
+        {
+          "term": "reuter hous",
+          "weight": -3.7494
+        },
+        {
+          "term": "brussel reuter",
+          "weight": -3.7009
+        },
+        {
+          "term": "rakhin",
+          "weight": -3.632
+        },
+        {
+          "term": "beirut reuter",
+          "weight": -3.6092
+        },
+        {
+          "term": "reuter british",
+          "weight": -3.5933
+        },
+        {
+          "term": "puigdemont",
+          "weight": -3.588
+        }
+      ]
+    }
+  },
+  {
+    "model": "svm",
+    "model_label": "Linear SVM (calibrated)",
+    "vectorizer": "tfidf",
+    "vectorizer_label": "TF-IDF (unigrams + bigrams)",
+    "trained_at": "2027-01-01T10:57:20+00:00",
+    "dataset": "Kaggle Fake & Real News",
+    "n_train": 31277,
+    "n_test": 7820,
+    "n_features": 50000,
+    "metrics": {
+      "accuracy": 0.9963,
+      "precision": 0.9958,
+      "recall": 0.9961,
+      "f1": 0.996,
+      "confusion_matrix": [
+        [
+          4224,
+          15
+        ],
+        [
+          14,
+          3567
+        ]
+      ],
+      "tn": 4224,
+      "fp": 15,
+      "fn": 14,
+      "tp": 3567
+    },
+    "top_features": {
+      "fake": [
+        {
+          "term": "video",
+          "weight": 3.7269
+        },
+        {
+          "term": "read",
+          "weight": 3.064
+        },
+        {
+          "term": "imag",
+          "weight": 2.7559
+        },
+        {
+          "term": "featur imag",
+          "weight": 2.4309
+        },
+        {
+          "term": "presid trump",
+          "weight": 2.3961
+        },
+        {
+          "term": "just",
+          "weight": 2.3752
+        },
+        {
+          "term": "gop",
+          "weight": 2.1615
+        },
+        {
+          "term": "obama",
+          "weight": 2.1504
+        },
+        {
+          "term": "featur",
+          "weight": 2.042
+        },
+        {
+          "term": "america",
+          "weight": 1.8327
+        },
+        {
+          "term": "hillari",
+          "weight": 1.8166
+        },
+        {
+          "term": "don",
+          "weight": 1.7685
+        },
+        {
+          "term": "didn",
+          "weight": 1.7594
+        },
+        {
+          "term": "doesn",
+          "weight": 1.744
+        },
+        {
+          "term": "sen",
+          "weight": 1.6894
+        },
+        {
+          "term": "getti",
+          "weight": 1.6765
+        },
+        {
+          "term": "rep",
+          "weight": 1.577
+        },
+        {
+          "term": "break",
+          "weight": 1.5494
+        },
+        {
+          "term": "com",
+          "weight": 1.5172
+        },
+        {
+          "term": "getti imag",
+          "weight": 1.487
+        },
+        {
+          "term": "presid obama",
+          "weight": 1.4422
+        },
+        {
+          "term": "american",
+          "weight": 1.4233
+        },
+        {
+          "term": "isi",
+          "weight": 1.3845
+        },
+        {
+          "term": "claim",
+          "weight": 1.378
+        },
+        {
+          "term": "wire",
+          "weight": 1.3775
+        }
+      ],
+      "real": [
+        {
+          "term": "reuter",
+          "weight": -12.4721
+        },
+        {
+          "term": "said",
+          "weight": -4.8929
+        },
+        {
+          "term": "washington reuter",
+          "weight": -4.2397
+        },
+        {
+          "term": "presid donald",
+          "weight": -2.2828
+        },
+        {
+          "term": "reuter presid",
+          "weight": -2.226
+        },
+        {
+          "term": "wednesday",
+          "weight": -1.777
+        },
+        {
+          "term": "york reuter",
+          "weight": -1.6947
+        },
+        {
+          "term": "nov",
+          "weight": -1.6909
+        },
+        {
+          "term": "washington",
+          "weight": -1.6258
+        },
+        {
+          "term": "thursday",
+          "weight": -1.6173
+        },
+        {
+          "term": "tuesday",
+          "weight": -1.601
+        },
+        {
+          "term": "dont",
+          "weight": -1.5767
+        },
+        {
+          "term": "that",
+          "weight": -1.5426
+        },
+        {
+          "term": "presid barack",
+          "weight": -1.5205
+        },
+        {
+          "term": "factbox",
+          "weight": -1.4871
+        },
+        {
+          "term": "said statement",
+          "weight": -1.3506
+        },
+        {
+          "term": "friday",
+          "weight": -1.2417
+        },
+        {
+          "term": "monday",
+          "weight": -1.2052
+        },
+        {
+          "term": "news confer",
+          "weight": -1.1125
+        },
+        {
+          "term": "nov elect",
+          "weight": -1.1114
+        },
+        {
+          "term": "london reuter",
+          "weight": -1.0902
+        },
+        {
+          "term": "told report",
+          "weight": -1.0731
+        },
+        {
+          "term": "minist",
+          "weight": -1.0628
+        },
+        {
+          "term": "rival",
+          "weight": -1.0609
+        },
+        {
+          "term": "spokesman",
+          "weight": -1.0165
+        }
+      ]
+    }
+  },
+  {
+    "model": "naive_bayes",
+    "model_label": "Multinomial Naive Bayes",
+    "vectorizer": "bow",
+    "vectorizer_label": "Bag of Words (unigrams + bigrams)",
+    "trained_at": "2027-01-01T10:57:42+00:00",
+    "dataset": "Kaggle Fake & Real News",
+    "n_train": 31277,
+    "n_test": 7820,
+    "n_features": 50000,
+    "metrics": {
+      "accuracy": 0.9615,
+      "precision": 0.9589,
+      "recall": 0.957,
+      "f1": 0.9579,
+      "confusion_matrix": [
+        [
+          4092,
+          147
+        ],
+        [
+          154,
+          3427
+        ]
+      ],
+      "tn": 4092,
+      "fp": 147,
+      "fn": 154,
+      "tp": 3427
+    },
+    "top_features": {
+      "fake": [
+        {
+          "term": "pic twitter",
+          "weight": 9.2058
+        },
+        {
+          "term": "twitter com",
+          "weight": 9.199
+        },
+        {
+          "term": "getti imag",
+          "weight": 9.0079
+        },
+        {
+          "term": "getti",
+          "weight": 7.9379
+        },
+        {
+          "term": "screen captur",
+          "weight": 7.9268
+        },
+        {
+          "term": "featur imag",
+          "weight": 7.7579
+        },
+        {
+          "term": "pic",
+          "weight": 7.6196
+        },
+        {
+          "term": "centuri wire",
+          "weight": 7.3316
+        },
+        {
+          "term": "imag screenshot",
+          "weight": 7.1924
+        },
+        {
+          "term": "januari realdonaldtrump",
+          "weight": 7.1628
+        },
+        {
+          "term": "flickr",
+          "weight": 7.086
+        },
+        {
+          "term": "somodevilla",
+          "weight": 6.8347
+        },
+        {
+          "term": "chip somodevilla",
+          "weight": 6.8319
+        },
+        {
+          "term": "boiler room",
+          "weight": 6.8208
+        },
+        {
+          "term": "somodevilla getti",
+          "weight": 6.7599
+        },
+        {
+          "term": "imag screengrab",
+          "weight": 6.7509
+        },
+        {
+          "term": "imag flickr",
+          "weight": 6.6527
+        },
+        {
+          "term": "wire say",
+          "weight": 6.6359
+        },
+        {
+          "term": "imag chip",
+          "weight": 6.6015
+        },
+        {
+          "term": "alex wong",
+          "weight": 6.5944
+        },
+        {
+          "term": "video donald",
+          "weight": 6.5585
+        },
+        {
+          "term": "wong getti",
+          "weight": 6.5401
+        },
+        {
+          "term": "februari realdonaldtrump",
+          "weight": 6.506
+        },
+        {
+          "term": "imag youtub",
+          "weight": 6.4505
+        },
+        {
+          "term": "pool getti",
+          "weight": 6.4423
+        }
+      ],
+      "real": [
+        {
+          "term": "rohingya",
+          "weight": -7.8713
+        },
+        {
+          "term": "catalan",
+          "weight": -7.2844
+        },
+        {
+          "term": "hariri",
+          "weight": -7.1318
+        },
+        {
+          "term": "washington reuter",
+          "weight": -7.0727
+        },
+        {
+          "term": "reuter republican",
+          "weight": -7.0625
+        },
+        {
+          "term": "york reuter",
+          "weight": -6.9604
+        },
+        {
+          "term": "rakhin",
+          "weight": -6.9441
+        },
+        {
+          "term": "london reuter",
+          "weight": -6.8081
+        },
+        {
+          "term": "zuma",
+          "weight": -6.7856
+        },
+        {
+          "term": "moscow reuter",
+          "weight": -6.6881
+        },
+        {
+          "term": "puigdemont",
+          "weight": -6.5886
+        },
+        {
+          "term": "kirkuk",
+          "weight": -6.4876
+        },
+        {
+          "term": "berlin reuter",
+          "weight": -6.4613
+        },
+        {
+          "term": "reuter presid",
+          "weight": -6.3811
+        },
+        {
+          "term": "reuter democrat",
+          "weight": -6.3566
+        },
+        {
+          "term": "euro zone",
+          "weight": -6.3293
+        },
+        {
+          "term": "beij reuter",
+          "weight": -6.3293
+        },
+        {
+          "term": "reuter unit",
+          "weight": -6.3238
+        },
+        {
+          "term": "suu",
+          "weight": -6.2956
+        },
+        {
+          "term": "kyi",
+          "weight": -6.2956
+        },
+        {
+          "term": "suu kyi",
+          "weight": -6.2898
+        },
+        {
+          "term": "rakhin state",
+          "weight": -6.2812
+        },
+        {
+          "term": "factbox",
+          "weight": -6.2665
+        },
+        {
+          "term": "anc",
+          "weight": -6.2214
+        },
+        {
+          "term": "odinga",
+          "weight": -6.1995
+        }
+      ]
+    }
+  },
+  {
+    "model": "svm",
+    "model_label": "Linear SVM (calibrated)",
+    "vectorizer": "bow",
+    "vectorizer_label": "Bag of Words (unigrams + bigrams)",
+    "trained_at": "2027-01-01T10:58:08+00:00",
+    "dataset": "Kaggle Fake & Real News",
+    "n_train": 31277,
+    "n_test": 7820,
+    "n_features": 50000,
+    "metrics": {
+      "accuracy": 0.9954,
+      "precision": 0.9975,
+      "recall": 0.9925,
+      "f1": 0.995,
+      "confusion_matrix": [
+        [
+          4230,
+          9
+        ],
+        [
+          27,
+          3554
+        ]
+      ],
+      "tn": 4230,
+      "fp": 9,
+      "fn": 27,
+      "tp": 3554
+    },
+    "top_features": {
+      "fake": [
+        {
+          "term": "video",
+          "weight": 0.2362
+        },
+        {
+          "term": "hillari",
+          "weight": 0.164
+        },
+        {
+          "term": "read",
+          "weight": 0.1606
+        },
+        {
+          "term": "break",
+          "weight": 0.1424
+        },
+        {
+          "term": "just",
+          "weight": 0.1298
+        },
+        {
+          "term": "featur imag",
+          "weight": 0.128
+        },
+        {
+          "term": "presid trump",
+          "weight": 0.1271
+        },
+        {
+          "term": "imag",
+          "weight": 0.1231
+        },
+        {
+          "term": "america",
+          "weight": 0.1167
+        },
+        {
+          "term": "told reuter",
+          "weight": 0.1055
+        },
+        {
+          "term": "doesn",
+          "weight": 0.1028
+        },
+        {
+          "term": "ipso",
+          "weight": 0.0929
+        },
+        {
+          "term": "isi",
+          "weight": 0.09
+        },
+        {
+          "term": "liber",
+          "weight": 0.0873
+        },
+        {
+          "term": "gop",
+          "weight": 0.087
+        },
+        {
+          "term": "watch",
+          "weight": 0.0858
+        },
+        {
+          "term": "reuter ipso",
+          "weight": 0.0849
+        },
+        {
+          "term": "reuter report",
+          "weight": 0.084
+        },
+        {
+          "term": "wire",
+          "weight": 0.0837
+        },
+        {
+          "term": "don",
+          "weight": 0.0834
+        },
+        {
+          "term": "featur",
+          "weight": 0.0822
+        },
+        {
+          "term": "didn",
+          "weight": 0.0774
+        },
+        {
+          "term": "wouldn",
+          "weight": 0.0749
+        },
+        {
+          "term": "reason",
+          "weight": 0.0743
+        },
+        {
+          "term": "com",
+          "weight": 0.074
+        }
+      ],
+      "real": [
+        {
+          "term": "reuter",
+          "weight": -1.2432
+        },
+        {
+          "term": "roundup",
+          "weight": -0.4048
+        },
+        {
+          "term": "graphic",
+          "weight": -0.3758
+        },
+        {
+          "term": "washington reuter",
+          "weight": -0.2786
+        },
+        {
+          "term": "reuter presid",
+          "weight": -0.17
+        },
+        {
+          "term": "presid donald",
+          "weight": -0.1301
+        },
+        {
+          "term": "wednesday",
+          "weight": -0.1139
+        },
+        {
+          "term": "tuesday",
+          "weight": -0.1104
+        },
+        {
+          "term": "thursday",
+          "weight": -0.0998
+        },
+        {
+          "term": "moscow reuter",
+          "weight": -0.0975
+        },
+        {
+          "term": "nov",
+          "weight": -0.0917
+        },
+        {
+          "term": "said",
+          "weight": -0.0906
+        },
+        {
+          "term": "friday",
+          "weight": -0.0794
+        },
+        {
+          "term": "monday",
+          "weight": -0.0778
+        },
+        {
+          "term": "presid barack",
+          "weight": -0.0721
+        },
+        {
+          "term": "york reuter",
+          "weight": -0.0719
+        },
+        {
+          "term": "told report",
+          "weight": -0.0693
+        },
+        {
+          "term": "that",
+          "weight": -0.0688
+        },
+        {
+          "term": "jenner",
+          "weight": -0.0685
+        },
+        {
+          "term": "factbox",
+          "weight": -0.0679
+        },
+        {
+          "term": "london",
+          "weight": -0.0676
+        },
+        {
+          "term": "newspap",
+          "weight": -0.0636
+        },
+        {
+          "term": "london reuter",
+          "weight": -0.0625
+        },
+        {
+          "term": "reuter democrat",
+          "weight": -0.0623
+        },
+        {
+          "term": "republican presidenti",
+          "weight": -0.0596
+        }
+      ]
+    }
+  }
+]
